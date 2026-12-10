@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f4032">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Control de Farmacia</title>
+<title>Control de Stock</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -383,7 +383,7 @@ input,select,textarea{font-family:inherit;font-size:1rem;width:100%;}
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11h14c0 4-2.5 7-7 7s-7-3-7-7z"/><path d="M4 11h16"/><path d="M13.5 10.5 19 4.5"/><circle cx="19.5" cy="4" r="1.4"/><path d="M8 21h8" stroke-width="1.6"/></svg>
     </div>
     <div class="brand-txt">
-      <h1>Control de Farmacia</h1>
+      <h1 id="brandName">Control de Farmacia</h1>
       <span id="brandSub">Stock Veterinario</span>
     </div>
   </div>
@@ -419,23 +419,11 @@ input,select,textarea{font-family:inherit;font-size:1rem;width:100%;}
   <div class="view-sub">Un documento, varios productos. Escanea todos y guarda de una vez.</div>
 
   <div class="fcard">
-    <div class="field">
-      <label>Tipo de documento</label>
-      <select id="ingDocTipo">
-        <option value="Factura">Factura</option>
-        <option value="Guía de despacho">Guía de despacho</option>
-        <option value="Orden de trabajo">Orden de trabajo</option>
-      </select>
-    </div>
     <div class="dual">
-      <div class="field"><label>N° documento</label><input type="text" id="ingDocNum" inputmode="numeric" placeholder="Ej: 12345"></div>
-      <div class="field"><label>Proveedor</label><input type="text" id="ingProv" placeholder="Ej: Veterquímica"></div>
+      <div class="field"><label>N° de folio</label><input type="text" id="ingDocNum" inputmode="numeric" placeholder="Ej: 12345"></div>
+      <div class="field"><label>RUT proveedor</label><input type="text" id="ingProv" placeholder="Ej: 77.645.320-K"></div>
     </div>
-    <div class="field" style="margin-bottom:0;">
-      <label>Foto del documento</label>
-      <input type="file" id="ingPhoto" accept="image/*" capture="environment" style="display:none" onchange="onPhoto(event)">
-      <div id="ingPhotoSlot"></div>
-    </div>
+    <div class="field" style="margin-bottom:0;"><label>Comentario (N° orden de compra o regularización)</label><input type="text" id="ingComentario" placeholder='Ej: OC 11763  ·  o "regularización"'></div>
   </div>
 
   <button class="scan-cta" onclick="startScan('ingreso')">
@@ -515,7 +503,16 @@ input,select,textarea{font-family:inherit;font-size:1rem;width:100%;}
 <!-- ===================== CONFIG ===================== -->
 <section class="view" id="view-config">
   <div class="view-title">Configuración</div>
-  <div class="view-sub">Productos, alertas y centros de costo</div>
+  <div class="view-sub">Nombre, productos, alertas y centros de costo</div>
+
+  <div class="cfg-sec">
+    <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg> Nombre de la aplicación</h3>
+    <p class="desc">El nombre que se muestra arriba y en los informes. Cámbialo si usas la app en otra área.</p>
+    <div class="btn-row">
+      <input type="text" id="cfgAppName" placeholder="Ej: Control de Stock" style="background:#fbfaf7;border:1.5px solid var(--line-2);border-radius:10px;padding:12px;">
+      <button class="btn btn-pri btn-sm" onclick="saveAppName()">Guardar</button>
+    </div>
+  </div>
 
   <div class="cfg-sec">
     <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Usuarios y claves</h3>
@@ -633,7 +630,7 @@ input,select,textarea{font-family:inherit;font-size:1rem;width:100%;}
       </div>
       <div class="field" id="newFormatoOtroWrap" style="display:none;"><label>Contenido del frasco/envase en mL</label><input type="number" id="newContenido" inputmode="numeric" min="0" placeholder="Ej: 30"></div>
       <div class="field" id="newCajaWrap" style="display:none;"><label>¿Cuántas unidades trae la caja/envase?</label><input type="number" id="newCajaUn" inputmode="numeric" min="1" placeholder="Ej: 20"></div>
-      <label class="chk"><input type="checkbox" id="newSinLote"><div><b>Sin lote ni vencimiento</b><small>Para guantes, jeringas, insumos. Se sigue contando el stock, pero no se pide lote ni fecha de vencimiento.</small></div></label>
+      <label class="chk"><input type="checkbox" id="newSinLote"><div><b>No controla vencimiento</b><small>Actívalo para insumos (guantes, jeringas, artículos) que no necesitan fecha de vencimiento.</small></div></label>
       <div class="dual">
         <div class="field"><label>Stock bajo</label><input type="number" id="newBajo" inputmode="numeric" min="0"></div>
         <div class="field"><label>Stock crítico</label><input type="number" id="newCrit" inputmode="numeric" min="0"></div>
@@ -671,8 +668,8 @@ input,select,textarea{font-family:inherit;font-size:1rem;width:100%;}
       </div>
       <div class="field" id="editFormatoOtroWrap" style="display:none;"><label>Contenido del envase en mL</label><input type="number" id="editContenido" inputmode="numeric" min="0" placeholder="Ej: 30"></div>
       <div class="field" id="editCajaWrap" style="display:none;"><label>¿Cuántas unidades trae la caja/envase?</label><input type="number" id="editCajaUn" inputmode="numeric" min="1" placeholder="Ej: 20"></div>
-      <label class="chk"><input type="checkbox" id="editSinLote"><div><b>Sin lote ni vencimiento</b><small>Para guantes, jeringas, insumos. Se sigue contando el stock, pero no se pide lote ni fecha de vencimiento.</small></div></label>
-      <div class="note" style="margin-bottom:14px;">El stock ya no se corrige aquí: se ajusta lote por lote desde la ficha del producto.</div>
+      <label class="chk"><input type="checkbox" id="editSinLote"><div><b>No controla vencimiento</b><small>Actívalo para insumos (guantes, jeringas, artículos) que no necesitan fecha de vencimiento.</small></div></label>
+      <div class="note" style="margin-bottom:14px;">El stock se ajusta desde la ficha del producto (botón "Ajustar existencias").</div>
       <div class="dual">
         <div class="field"><label>Stock bajo</label><input type="number" id="editBajo" inputmode="numeric" min="0"></div>
         <div class="field"><label>Stock crítico</label><input type="number" id="editCrit" inputmode="numeric" min="0"></div>
@@ -705,14 +702,14 @@ input,select,textarea{font-family:inherit;font-size:1rem;width:100%;}
 <!-- ===================== AJUSTAR LOTE (admin) ===================== -->
 <div class="modal" id="modalLote">
   <div class="sheet">
-    <div class="sheet-h"><h2 id="loteTitle">Ajustar lote</h2><button class="x" onclick="closeModal('modalLote')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="sheet-h"><h2 id="loteTitle">Ajustar existencias</h2><button class="x" onclick="closeModal('modalLote')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     <div class="fcard">
       <div class="dual">
         <div class="field"><label>N° de lote</label><input type="text" id="loteCodigo" placeholder="Ej: A-2291"></div>
         <div class="field"><label>Vence</label><input type="date" id="loteVenc"></div>
       </div>
       <div class="dual">
-        <div class="field"><label>Cantidad (frascos/unidades)</label><input type="number" id="loteCant" inputmode="numeric" min="0" step="1"></div>
+        <div class="field"><label>Cantidad</label><input type="number" id="loteCant" inputmode="numeric" min="0" step="1"></div>
         <div class="field" id="loteAbiertoWrap"><label>mL en frasco abierto</label><input type="number" id="loteAbierto" inputmode="decimal" min="0" step="0.5"></div>
       </div>
       <div class="dual">
@@ -720,7 +717,7 @@ input,select,textarea{font-family:inherit;font-size:1rem;width:100%;}
         <div class="field"><label>Precio unitario $</label><input type="number" id="lotePrecio" inputmode="numeric" min="0" placeholder="Opcional"></div>
       </div>
     </div>
-    <button class="btn btn-pri" onclick="saveLoteEdit()">Guardar lote</button>
+    <button class="btn btn-pri" onclick="saveLoteEdit()">Guardar</button>
     <button class="btn btn-ghost" style="margin-top:8px;color:var(--red);" onclick="delLote()">Eliminar este lote</button>
   </div>
 </div>
@@ -767,7 +764,7 @@ input,select,textarea{font-family:inherit;font-size:1rem;width:100%;}
   <div style="width:64px;height:64px;border-radius:18px;background:linear-gradient(150deg,var(--green-500),var(--green-700));display:grid;place-items:center;border:1px solid rgba(255,255,255,.25);margin-bottom:14px;">
     <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:34px;height:34px;"><path d="M5 11h14c0 4-2.5 7-7 7s-7-3-7-7z"/><path d="M4 11h16"/><path d="M13.5 10.5 19 4.5"/><circle cx="19.5" cy="4" r="1.4"/></svg>
   </div>
-  <h1 style="color:#fff;font-size:1.6rem;margin-bottom:2px;">Control de Farmacia</h1>
+  <h1 id="lockName" style="color:#fff;font-size:1.6rem;margin-bottom:2px;">Control de Farmacia</h1>
   <p style="color:#a7c9ba;font-size:.85rem;margin:0 0 22px;letter-spacing:1px;text-transform:uppercase;">Acceso de usuarios</p>
   <div style="width:100%;max-width:340px;background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);">
     <div class="field"><label>Usuario</label><select id="lockUser"></select></div>
@@ -810,11 +807,11 @@ function load(){ try{ const r=localStorage.getItem(KEY); if(r){ DB=Object.assign
 function save(){ saveLocalOnly(); scheduleCloudSync(); }
 function saveLocalOnly(){ try{ localStorage.setItem(KEY,JSON.stringify(DB)); }catch(e){ toast('No se pudo guardar (memoria llena)','err'); } }
 
-/* ══════════════ MOTOR DE LOTES ══════════════
-   Un producto ya no guarda un número de stock: guarda una LISTA DE LOTES.
-   p.stock y p.abierto siguen existiendo, pero son CALCULADOS (suma de los lotes).
-   Así el resto de la app (lista, alertas, buscador, CSV) no necesita cambiar.
-   lote = { id, codigo, venc, proveedor, precio, cantidad, abierto, docId, fecha } */
+/* ══════════════ MOTOR DE EXISTENCIAS (sin seguimiento por lote) ══════════════
+   Cada producto guarda UNA sola existencia en p.lotes[0]. Ya no se registra
+   número de lote ni serie. p.stock y p.abierto siguen siendo CALCULADOS para
+   no romper el resto de la app (lista, alertas, buscador, salida, panel).
+   existencia = { id, venc, precio, cantidad, abierto } · p.precioRef = precio de referencia */
 
 function recalc(p){
   if(!Array.isArray(p.lotes)) p.lotes=[];
@@ -830,16 +827,35 @@ function asegurarLotes(){
   Object.values(DB.productos).forEach(p=>{
     if(!Array.isArray(p.lotes)){
       const n=+p.stock||0, ab=+p.abierto||0;
-      p.lotes = (n>0||ab>0) ? [{ id:'L'+Date.now()+Math.floor(Math.random()*999), codigo:'', venc:'',
-                                 proveedor:'', precio:0, cantidad:n, abierto:ab, fecha:new Date().toISOString() }] : [];
+      p.lotes = (n>0||ab>0) ? [{ id:nuevoId(), venc:'', precio:0, cantidad:n, abierto:ab }] : [];
     }
     if(typeof p.sinLote!=='boolean') p.sinLote=false;
-    /* subunidad: 'mL' para líquidos (frasco/bidón), 'un' para cajas de varias unidades, '' para producto simple.
-       Los productos antiguos con contenido>0 eran todos líquidos, así que se asumen 'mL'. */
     if(typeof p.subunidad!=='string') p.subunidad=(+p.contenido>0?'mL':'');
+    colapsarExistencia(p);
     recalc(p);
   });
 }
+function nuevoId(){ return 'L'+Date.now()+Math.floor(Math.random()*99999); }
+/* Colapsa cualquier producto multi-lote antiguo en UNA sola existencia.
+   Suma el stock y los mL abiertos, conserva el vencimiento MÁS PRÓXIMO (el más
+   exigente para las alertas) y el último precio conocido. Idempotente. */
+function colapsarExistencia(p){
+  if(!Array.isArray(p.lotes)) p.lotes=[];
+  if(p.lotes.length<=1){
+    if(p.lotes[0] && !p.precioRef && +p.lotes[0].precio>0) p.precioRef=+p.lotes[0].precio;
+    return;
+  }
+  let cant=0, ab=0, venc='', precio=0;
+  p.lotes.forEach(l=>{
+    cant+=(+l.cantidad||0); ab+=(+l.abierto||0);
+    if(l.venc && (!venc || l.venc<venc)) venc=l.venc;   // el que vence primero
+    if(+l.precio>0) precio=+l.precio;                    // último precio con valor
+  });
+  if(!p.precioRef && precio>0) p.precioRef=precio;
+  p.lotes=[{ id:nuevoId(), venc:venc, precio:(precio||+p.precioRef||0), cantidad:cant, abierto:ab }];
+}
+/* Devuelve la existencia única del producto (la crea vacía si no hay). */
+function existencia(p){ if(!Array.isArray(p.lotes))p.lotes=[]; if(!p.lotes.length)p.lotes.push({id:nuevoId(),venc:'',precio:+p.precioRef||0,cantidad:0,abierto:0}); return p.lotes[0]; }
 
 function hoyISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function diasVenc(v){ if(!v) return null; const h=new Date(hoyISO()+'T00:00:00'), f=new Date(v+'T00:00:00'); return Math.round((f-h)/86400000); }
@@ -848,26 +864,21 @@ function fmtVenc(v){ if(!v) return 'sin vencimiento'; const [a,m,d]=v.split('-')
 function vencTxt(v){ const dd=diasVenc(v); if(dd===null) return 'sin vencimiento'; if(dd<0) return 'venció '+fmtVenc(v); if(dd===0) return 'vence hoy'; if(dd<=30) return 'vence en '+dd+(dd===1?' día':' días'); return 'vence '+fmtVenc(v); }
 function vencChip(v){ const c=vencClase(v); return '<span class="venc '+c+'">'+esc(vencTxt(v))+'</span>'; }
 function fmtCLP(n){ n=+n||0; if(!n) return ''; return '$'+n.toLocaleString('es-CL'); }
+/* Precio efectivo de un producto: el de su existencia, o el de referencia. */
+function precioDe(p){ const l=(p&&p.lotes||[])[0]; const pe=l?(+l.precio||0):0; return pe>0?pe:(+((p&&p.precioRef))||0); }
 
-/* Lotes con existencia, ordenados por el que vence PRIMERO (los sin fecha, al final) */
-function lotesDisp(p){
-  return (p.lotes||[]).filter(l=>(+l.cantidad||0)>0 || (+l.abierto||0)>0)
-    .sort((a,b)=>{ if(!a.venc && !b.venc) return 0; if(!a.venc) return 1; if(!b.venc) return -1; return a.venc.localeCompare(b.venc); });
-}
+/* Con existencia única, estas quedan triviales (se conservan para no tocar el resto). */
+function lotesDisp(p){ return (p.lotes||[]).filter(l=>(+l.cantidad||0)>0 || (+l.abierto||0)>0); }
 function loteFEFO(p){ const d=lotesDisp(p); return d.length?d[0]:null; }
-function vencProx(p){ const l=loteFEFO(p); return l?(l.venc||''):''; }
-function getLote(p,id){ return (p.lotes||[]).find(l=>l.id===id)||null; }
+function vencProx(p){ const l=(p.lotes||[])[0]; return l?(l.venc||''):''; }
+function getLote(p,id){ return (p.lotes||[]).find(l=>l.id===id)||(p.lotes||[])[0]||null; }
 
 /* Última salida registrada de un producto */
 function ultimaSalida(bc){
   for(let i=DB.movimientos.length-1;i>=0;i--){ const m=DB.movimientos[i]; if(m.tipo==='salida' && m.barcode===bc) return m; }
   return null;
 }
-/* Último lote ingresado de un producto (para el chip "repetir último lote") */
-function ultimoLote(p){
-  const ls=(p.lotes||[]).slice().sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||'')));
-  return ls.length?ls[0]:null;
-}
+function ultimoLote(p){ return (p.lotes||[])[0]||null; }
 
 /* ============ NUBE: sincronización por campo (dos vías) ============ */
 let CLOUD={ url:'', grupo:'', nombre:'', auto:true, version:0, lastSync:0 };
@@ -882,13 +893,13 @@ function setCloudStatus(msg){ const el=$('cloudStatus'); if(!el)return;
   el.textContent='Campo "'+CLOUD.grupo+'" conectado'+(CLOUD.lastSync?(' · última sinc.: '+fmtDate(new Date(CLOUD.lastSync).toISOString())):'')+'.'; }
 function buildEstado(){ return { productos:DB.productos, movimientos:DB.movimientos, centros:DB.centros, usuarios:DB.usuarios, aliases:DB.aliases, cfg:DB.cfg }; }
 function buildVista(){
-  const stock=Object.values(DB.productos).map(p=>({nombre:p.nombre,codigo:p.barcode,stock:p.stock,estado:statusOf(p),unidad:p.unidad||'',categoria:p.categoria||'',vence:vencProx(p)?fmtVenc(vencProx(p)):'',lotes:(p.lotes||[]).length}));
-  const movimientos=DB.movimientos.map(m=>({fecha:fmtDate(m.fecha),tipo:m.tipo,producto:m.nombre,cantidad:m.cantidad,centro:m.centro||'',persona:m.persona||'',lote:m.lote||'',vence:m.venc?fmtVenc(m.venc):'',precio:+m.precio||0,doc:(m.docTipo||'')+(m.docNum?' '+m.docNum:''),proveedor:m.proveedor||''}));
-  const lotes=[];
-  Object.values(DB.productos).forEach(p=>(p.lotes||[]).forEach(l=>{
-    lotes.push({producto:p.nombre,codigo:p.barcode,lote:l.codigo||'sin lote',vence:l.venc?fmtVenc(l.venc):'',estado:vencClase(l.venc)==='vencido'?'VENCIDO':(vencClase(l.venc)==='pronto'?'Por vencer':'Vigente'),cantidad:+l.cantidad||0,abierto:+l.abierto||0,proveedor:l.proveedor||'',precio:+l.precio||0});
-  }));
-  return { fecha:new Date().toISOString(), stock, movimientos, lotes };
+  const stock=Object.values(DB.productos).map(p=>({nombre:p.nombre,codigo:p.barcode,stock:p.stock,estado:statusOf(p),unidad:p.unidad||'',categoria:p.categoria||'',vence:vencProx(p)?fmtVenc(vencProx(p)):'',precio:+precioDe(p)||0}));
+  const movimientos=DB.movimientos.map(m=>({fecha:fmtDate(m.fecha),tipo:m.tipo,producto:m.nombre,cantidad:m.cantidad,centro:m.centro||'',persona:m.persona||'',folio:m.docNum||'',vence:m.venc?fmtVenc(m.venc):'',precio:+m.precio||0,proveedor:m.proveedor||'',comentario:m.comentario||''}));
+  const existencias=[];
+  Object.values(DB.productos).forEach(p=>{ const l=(p.lotes||[])[0]; if(!l)return;
+    existencias.push({producto:p.nombre,codigo:p.barcode,vence:l.venc?fmtVenc(l.venc):'',estado:vencClase(l.venc)==='vencido'?'VENCIDO':(vencClase(l.venc)==='pronto'?'Por vencer':'Vigente'),cantidad:+l.cantidad||0,abierto:+l.abierto||0,precio:+precioDe(p)||0,valor:(+precioDe(p)||0)*(+l.cantidad||0)});
+  });
+  return { fecha:new Date().toISOString(), stock, movimientos, existencias };
 }
 function scheduleCloudSync(){ if(!cloudReady()||!CLOUD.auto)return; clearTimeout(cloudTimer); cloudTimer=setTimeout(()=>cloudPush(false),2500); }
 
@@ -1021,6 +1032,7 @@ function delUsuario(id){
 /* ============ CONFIGURACIÓN ============ */
 function renderConfig(){
   renderUsuariosCfg();
+  if($('cfgAppName')) $('cfgAppName').value=appNameGet();
   // Alertas por defecto
   if($('cfgBajo')) $('cfgBajo').value=(DB.cfg&&DB.cfg.bajo!=null?DB.cfg.bajo:5);
   if($('cfgCrit')) $('cfgCrit').value=(DB.cfg&&DB.cfg.critico!=null?DB.cfg.critico:2);
@@ -1153,99 +1165,65 @@ let ingCart={}, ingPhotoData=null;
 function addToCart(bc){
   const p=DB.productos[bc]; if(!p)return;
   if(ingCart[bc]) ingCart[bc].qty+=1;
-  else ingCart[bc]={ qty:1, codigo:'', venc:'', precio:'' };
+  else ingCart[bc]={ qty:1, venc:'', precio:(+p.precioRef||'') };
   go('ingreso'); renderIngreso();
   toast('Agregado: '+p.nombre+(ingCart[bc].qty>1?' (x'+ingCart[bc].qty+')':''));
 }
 function cartStep(bc,d){ if(!ingCart[bc])return; ingCart[bc].qty+=d; if(ingCart[bc].qty<=0)delete ingCart[bc]; renderIngreso(); }
 function cartRemove(bc){ delete ingCart[bc]; renderIngreso(); }
 function cartSet(bc,campo,val){ if(!ingCart[bc])return; ingCart[bc][campo]=val; }
-function cartRepetir(bc){
-  const p=DB.productos[bc]; const l=ultimoLote(p);
-  if(!l || (!l.codigo && !l.venc)){ toast('Este producto no tiene un lote anterior','warn'); return; }
-  ingCart[bc].codigo=l.codigo||''; ingCart[bc].venc=l.venc||''; if(+l.precio>0)ingCart[bc].precio=+l.precio;
-  renderIngreso(); toast('Lote anterior copiado');
-}
+function cartRepetir(bc){}
 function scannedHTML(p){ const ab=(+p.contenido>0 && +p.abierto>0)?(' · '+fmtSub(+p.abierto,p)+' abiertos'):''; return '<div class="bc"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 6v12M8 6v12M11 6v12M15 6v12M18 6v12M21 6v12"/></svg></div><div class="d"><b>'+esc(p.nombre)+'</b><small>cód '+p.barcode+' · <span class="stocknow">'+p.stock+' '+esc(p.unidad||'u')+' en bodega'+ab+'</span></small></div>'; }
 function stepQty(which,d){ const el=$(which+'Qty'); let v=(+el.value||0)+d; if(v<1)v=1; el.value=v; }
 
 function renderIngreso(){
-  const slot=$('ingPhotoSlot');
-  if(ingPhotoData){ slot.innerHTML='<div class="photo-prev"><img src="'+ingPhotoData+'"><button class="rm" onclick="clearPhoto()"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>'; }
-  else { slot.innerHTML='<button class="photo-btn" onclick="document.getElementById(\'ingPhoto\').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg> Tomar foto del documento</button>'; }
   const entries=Object.entries(ingCart); const nU=entries.reduce((s,[,ln])=>s+ln.qty,0);
   $('cartCount').textContent=entries.length?(entries.length+(entries.length===1?' producto · ':' productos · ')+nU+' u'):'';
   const list=$('ingCartList');
-  if(!entries.length){ list.innerHTML='<div class="cart-empty">Escanea los productos de esta factura.<br>Se irán sumando aquí y guardas todo de una vez.</div>'; }
+  if(!entries.length){ list.innerHTML='<div class="cart-empty">Escanea los productos del documento.<br>Se irán sumando aquí y guardas todo de una vez.</div>'; }
   else { list.innerHTML=entries.map(([bc,ln])=>{
     const p=DB.productos[bc]; if(!p)return '';
     const del='<button class="rm-line" onclick="cartRemove(\''+bc+'\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>';
     const cab='<div class="cart-line" style="flex-wrap:wrap;border-bottom:none;padding-bottom:4px;"><div class="cl-name"><b>'+esc(p.nombre)+'</b><small>cód '+bc+'</small></div><div class="mini-step"><button onclick="cartStep(\''+bc+'\',-1)">−</button><span class="q">'+ln.qty+'</span><button onclick="cartStep(\''+bc+'\',1)">+</button></div>'+del+'</div>';
-    if(p.sinLote){
-      return cab+'<div class="lote-form" style="margin:0 0 12px;"><div class="lf-row"><div><label>Precio unitario $ (opcional)</label><input type="number" inputmode="numeric" min="0" value="'+(ln.precio||'')+'" placeholder="Opcional" oninput="cartSet(\''+bc+'\',\'precio\',this.value)"></div></div><div style="font-size:.78rem;color:var(--muted);margin-top:6px;">Producto sin lote ni vencimiento.</div></div>';
-    }
-    const rep=ultimoLote(p)?'<button class="rep" onclick="cartRepetir(\''+bc+'\')">↻ Repetir último lote</button>':'';
-    return cab+
-      '<div class="lote-form" style="margin:0 0 12px;">'+
-        '<div class="lf-row">'+
-          '<div><label>N° de lote *</label><input type="text" class="'+(ln.codigo?'':'falta')+'" value="'+esc(ln.codigo)+'" placeholder="Ej: A-2291" oninput="cartSet(\''+bc+'\',\'codigo\',this.value)"></div>'+
-          '<div><label>Vence *</label><input type="date" class="'+(ln.venc?'':'falta')+'" value="'+(ln.venc||'')+'" oninput="cartSet(\''+bc+'\',\'venc\',this.value)"></div>'+
-        '</div>'+
-        '<div class="lf-row" style="margin-top:8px;">'+
-          '<div><label>Precio unitario $ (opcional)</label><input type="number" inputmode="numeric" min="0" value="'+(ln.precio||'')+'" placeholder="Opcional" oninput="cartSet(\''+bc+'\',\'precio\',this.value)"></div>'+
-        '</div>'+rep+
-      '</div>';
+    const vencFld = p.sinLote ? '' : '<div><label>Vence (opcional)</label><input type="date" value="'+(ln.venc||'')+'" oninput="cartSet(\''+bc+'\',\'venc\',this.value)"></div>';
+    const precioFld = '<div><label>Precio ref. $ (opcional)</label><input type="number" inputmode="numeric" min="0" value="'+(ln.precio||'')+'" placeholder="Opcional" oninput="cartSet(\''+bc+'\',\'precio\',this.value)"></div>';
+    return cab+'<div class="lote-form" style="margin:0 0 12px;"><div class="lf-row">'+vencFld+precioFld+'</div></div>';
   }).join(''); }
   $('ingSaveLabel').textContent=entries.length?('Guardar ingreso ('+entries.length+' prod · '+nU+' u)'):'Guardar ingreso';
-}
-function clearPhoto(){ ingPhotoData=null; $('ingPhoto').value=''; renderIngreso(); }
-function onPhoto(ev){ const f=ev.target.files[0]; if(!f)return; const img=new Image(); const rd=new FileReader();
-  rd.onload=()=>{ img.onload=()=>{ const max=1000; let w=img.width,h=img.height; if(w>h && w>max){h=h*max/w;w=max;} else if(h>max){w=w*max/h;h=max;} const cv=document.createElement('canvas'); cv.width=w;cv.height=h; cv.getContext('2d').drawImage(img,0,0,w,h); ingPhotoData=cv.toDataURL('image/jpeg',0.55); renderIngreso(); }; img.src=rd.result; };
-  rd.readAsDataURL(f);
 }
 function saveIngreso(){
   const entries=Object.entries(ingCart);
   if(!entries.length){ toast('Escanea al menos un producto','warn'); return; }
-  if(!ingPhotoData){ toast('Falta la foto del documento','warn'); return; }
-  // Lote y vencimiento son obligatorios (salvo productos sin lote)
-  const falta=entries.find(([bc,ln])=>{ const p=DB.productos[bc]; return p && !p.sinLote && (!String(ln.codigo||'').trim() || !ln.venc); });
-  if(falta){ const p=DB.productos[falta[0]]; toast('Falta el lote o el vencimiento de '+p.nombre,'warn'); renderIngreso(); return; }
-  // Resumen de confirmación antes de guardar
   const nU=entries.reduce((s,[,ln])=>s+ln.qty,0);
-  const docTipoC=$('ingDocTipo').value, docNumC=($('ingDocNum').value||'').trim(), provC=($('ingProv').value||'').trim();
+  const folio=($('ingDocNum').value||'').trim(), rutC=($('ingProv').value||'').trim(), comC=($('ingComentario').value||'').trim();
   const lineas=entries.map(([bc,ln])=>{ const p=DB.productos[bc]; const q=ln.qty;
-    const sub=p.sinLote?'sin lote':('lote '+esc(String(ln.codigo).trim())+' · '+fmtVenc(ln.venc));
-    const pr=(+ln.precio>0)?(' · '+fmtCLP(+ln.precio)+' c/u'):'';
-    return '<div style="padding:6px 0;border-bottom:1px solid var(--line);"><div style="display:flex;justify-content:space-between;gap:10px;"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+esc(p?p.nombre:bc)+'</span><b class="num" style="flex:none;">+'+q+'</b></div><small style="color:var(--muted);font-size:.78rem;">'+sub+pr+'</small></div>'; }).join('');
-  $('confIngBody').innerHTML=
-    '<div class="note" style="margin-bottom:12px;">'+esc(docTipoC)+(docNumC?' N° '+esc(docNumC):'')+(provC?' · '+esc(provC):'')+' · Foto adjunta ✓</div>'+
-    lineas+
-    '<div style="display:flex;justify-content:space-between;padding:10px 0 0;font-family:\'Barlow Condensed\';font-weight:700;font-size:1.15rem;"><span>TOTAL</span><span>'+entries.length+' prod · '+nU+' u</span></div>';
+    const vtxt=(!p.sinLote&&ln.venc)?('vence '+fmtVenc(ln.venc)):'';
+    const pr=(+ln.precio>0)?(fmtCLP(+ln.precio)+' c/u'):'';
+    const sub=[vtxt,pr].filter(Boolean).join(' · ');
+    return '<div style="padding:6px 0;border-bottom:1px solid var(--line);"><div style="display:flex;justify-content:space-between;gap:10px;"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+esc(p?p.nombre:bc)+'</span><b class="num" style="flex:none;">+'+q+'</b></div>'+(sub?'<small style="color:var(--muted);font-size:.78rem;">'+sub+'</small>':'')+'</div>'; }).join('');
+  $('confIngBody').innerHTML='<div class="note" style="margin-bottom:12px;">'+(folio?'Folio N° '+esc(folio):'Sin folio')+(rutC?' · RUT '+esc(rutC):'')+(comC?'<br>'+esc(comC):'')+'</div>'+lineas+'<div style="display:flex;justify-content:space-between;padding:10px 0 0;font-family:\'Barlow Condensed\';font-weight:700;font-size:1.15rem;"><span>TOTAL</span><span>'+entries.length+' prod · '+nU+' u</span></div>';
   openModal('modalConfirmIng');
 }
 function doSaveIngreso(){
   closeModal('modalConfirmIng');
   const entries=Object.entries(ingCart);
   if(!entries.length)return;
-  const docId='D'+Date.now(); const docTipo=$('ingDocTipo').value, docNum=($('ingDocNum').value||'').trim(), prov=($('ingProv').value||'').trim();
-  DB.documentos[docId]={ id:docId, tipo:docTipo, num:docNum, proveedor:prov, foto:ingPhotoData, fecha:new Date().toISOString() };
+  const folio=($('ingDocNum').value||'').trim(), prov=($('ingProv').value||'').trim(), coment=($('ingComentario').value||'').trim();
   let prod=0,uni=0;
   entries.forEach(([bc,ln],i)=>{
     const p=DB.productos[bc]; if(!p)return;
     const qty=ln.qty;
-    const codigo=p.sinLote?'':String(ln.codigo||'').trim();
     const venc=p.sinLote?'':(ln.venc||'');
     const precio=+ln.precio||0;
-    if(!Array.isArray(p.lotes))p.lotes=[];
-    // ¿ya existe este lote (mismo N° y mismo vencimiento)? -> se suma. Si no, se crea.
-    let lote=p.lotes.find(l=>String(l.codigo||'').trim().toLowerCase()===codigo.toLowerCase() && (l.venc||'')===venc);
-    if(lote){ lote.cantidad=(+lote.cantidad||0)+qty; if(precio>0)lote.precio=precio; if(prov)lote.proveedor=prov; lote.fecha=new Date().toISOString(); }
-    else { lote={ id:'L'+Date.now()+i+Math.floor(Math.random()*999), codigo:codigo, venc:venc, proveedor:prov||'', precio:precio, cantidad:qty, abierto:0, docId:docId, fecha:new Date().toISOString() }; p.lotes.push(lote); }
+    const ex=existencia(p);
+    ex.cantidad=(+ex.cantidad||0)+qty;
+    if(venc) ex.venc=venc;
+    if(precio>0){ ex.precio=precio; p.precioRef=precio; }
     recalc(p); prod++; uni+=qty;
-    DB.movimientos.push({ id:Date.now()+i, tipo:'ingreso', barcode:bc, nombre:p.nombre, unidad:p.unidad, cantidad:qty, fecha:new Date().toISOString(), loteId:lote.id, lote:codigo, venc:venc, precio:precio, docId:docId, docTipo:docTipo, docNum:docNum, proveedor:prov }); });
+    DB.movimientos.push({ id:Date.now()+i, tipo:'ingreso', barcode:bc, nombre:p.nombre, unidad:p.unidad, cantidad:qty, fecha:new Date().toISOString(), venc:venc, precio:precio, docTipo:'Factura', docNum:folio, proveedor:prov, comentario:coment });
+  });
   save(); toast('Ingreso guardado: '+prod+' productos, '+uni+' unidades');
-  subirFotoDocumento(docId); // sube la foto al Drive/Sheet en segundo plano (no bloquea el guardado)
-  ingCart={}; ingPhotoData=null; $('ingDocNum').value=''; $('ingProv').value=''; $('ingPhoto').value='';
+  ingCart={}; $('ingDocNum').value=''; $('ingProv').value=''; $('ingComentario').value='';
   go('stock');
 }
 
@@ -1283,26 +1261,14 @@ function renderSalida(){
         const whTxt=esc((p.unidad||'envase').charAt(0).toUpperCase()+(p.unidad||'envase').slice(1))+' entero';
         toggle='<div class="chips" style="margin:6px 0 2px;"><button type="button" class="chip'+(ln.modo!=='sub'?' sel':'')+'" style="padding:6px 12px;font-size:.82rem;" onclick="salLineModo(\''+bc+'\',\'entero\')">'+whTxt+'</button><button type="button" class="chip'+(ln.modo==='sub'?' sel':'')+'" style="padding:6px 12px;font-size:.82rem;" onclick="salLineModo(\''+bc+'\',\'sub\')">'+subTxt+'</button></div>';
       }
-      /* Selector de lote: solo si el producto los maneja y hay más de uno */
-      let loteSel='';
-      const disp=lotesDisp(p);
-      if(!p.sinLote && disp.length){
-        if(!ln.loteId || !disp.find(l=>l.id===ln.loteId)) ln.loteId=disp[0].id;
-        loteSel=disp.map(l=>{
-          const on=ln.loteId===l.id, vc=vencClase(l.venc);
-          return '<div class="lote-row'+(on?' sel':'')+(on&&vc==='vencido'?' venc-vencido':'')+'" onclick="salLineLote(\''+bc+'\',\''+l.id+'\')" style="cursor:pointer;margin-bottom:6px;">'+
-            '<div class="li"><b>'+(l.codigo?'Lote '+esc(l.codigo):'Sin lote')+'</b><small>'+esc(vencTxt(l.venc))+(l.proveedor?' · '+esc(l.proveedor):'')+'</small></div>'+
-            '<div class="lq"><div class="n">'+(+l.cantidad||0)+'</div><div class="u">'+esc(p.unidad||'u')+(+l.abierto>0?' +'+(+l.abierto)+subLabel(p):'')+'</div></div></div>';
-        }).join('');
-        loteSel='<div style="flex:1 1 100%;margin:8px 0 2px;"><div style="font-size:.72rem;font-weight:600;color:var(--green-700);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;">Lote que retira '+(disp.length>1?'(se sugiere el que vence primero)':'')+'</div>'+loteSel+'</div>';
-      }
       const sub=(ln.modo==='sub');
       const unidad=sub?subLabel(p):(p.unidad||'u');
       const stepAttr=(sub && subLabel(p)==='mL')?'0.5':'1';
       const qCtrl=sub
         ? '<input type="number" inputmode="decimal" min="0" step="'+stepAttr+'" value="'+ln.cantidad+'" onchange="salLineSet(\''+bc+'\',this.value)" onfocus="this.select()" style="width:80px;text-align:center;font-family:\'Barlow Condensed\';font-weight:700;font-size:1.2rem;padding:6px 4px;border:1.5px solid var(--green-500);border-radius:8px;background:#fff;">'
         : '<span class="q">'+ln.cantidad+'</span>';
-      return '<div class="cart-line" style="flex-wrap:wrap;"><div class="cl-name" style="flex:1 1 100%;"><b>'+esc(p.nombre)+'</b><small>en bodega: '+p.stock+' '+esc(p.unidad||'u')+(packaged&&+p.abierto>0?(' · '+fmtSub(+p.abierto,p)+' abiertos'):'')+'</small></div>'+loteSel+toggle+
+      const vtag=(!p.sinLote && vencProx(p))?('<small style="color:'+(vencClase(vencProx(p))==='vencido'?'var(--red-deep)':'var(--muted)')+';font-size:.76rem;display:block;">'+esc(vencTxt(vencProx(p)))+'</small>'):'';
+      return '<div class="cart-line" style="flex-wrap:wrap;"><div class="cl-name" style="flex:1 1 100%;"><b>'+esc(p.nombre)+'</b><small>en bodega: '+p.stock+' '+esc(p.unidad||'u')+(packaged&&+p.abierto>0?(' · '+fmtSub(+p.abierto,p)+' abiertos'):'')+'</small>'+vtag+'</div>'+toggle+
         '<div class="mini-step" style="margin-top:4px;"><button onclick="salLineStep(\''+bc+'\',-1)">−</button>'+qCtrl+'<button onclick="salLineStep(\''+bc+'\',1)">+</button><span style="font-size:.8rem;color:var(--muted);margin-left:2px;">'+unidad+'</span></div>'+
         '<button class="rm-line" style="margin-left:auto;margin-top:4px;" onclick="salLineRemove(\''+bc+'\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button></div>';
     }).join('');
@@ -1312,10 +1278,7 @@ function renderSalida(){
 function addToSalCart(bc){
   const p=DB.productos[bc]; if(!p)return;
   if(salCart[bc]){ salLineStep(bc,1); }
-  else {
-    const fefo=loteFEFO(p); // se preselecciona SOLO el lote que vence primero
-    salCart[bc]={ modo:(+p.contenido>0?'entero':'unidad'), cantidad:1, loteId:(fefo?fefo.id:null) };
-  }
+  else { salCart[bc]={ modo:(+p.contenido>0?'entero':'unidad'), cantidad:1 }; }
   go('salida'); renderSalida(); toast('Agregado: '+p.nombre);
 }
 function salLineLote(bc,id){ if(!salCart[bc])return; salCart[bc].loteId=id; renderSalida(); }
@@ -1346,15 +1309,14 @@ function saveSalida(){
   if(!salCentro){ toast('Elige un centro de costo','warn'); return; }
   const persona=($('salPersona').value||'').trim(); if(!persona){ toast('Indica quién retira','warn'); return; }
   const invalida=entries.find(([bc,ln])=>!(+ln.cantidad>0)); if(invalida){ toast('Revisa la cantidad de '+(DB.productos[invalida[0]]?DB.productos[invalida[0]].nombre:'un producto'),'warn'); return; }
-  // Lote vencido: no se bloquea, pero se avisa fuerte y queda estampado el responsable
-  const vencidos=entries.filter(([bc,ln])=>{ const p=DB.productos[bc]; const l=getLote(p,ln.loteId); return l && vencClase(l.venc)==='vencido'; });
+  const vencidos=entries.filter(([bc,ln])=>{ const p=DB.productos[bc]; return p && !p.sinLote && vencClase(vencProx(p))==='vencido'; });
   if(vencidos.length){
-    const nombres=vencidos.map(([bc,ln])=>{ const p=DB.productos[bc]; const l=getLote(p,ln.loteId); return p.nombre+' (lote '+(l.codigo||'s/n')+', '+vencTxt(l.venc)+')'; }).join('\n• ');
+    const nombres=vencidos.map(([bc,ln])=>{ const p=DB.productos[bc]; return p.nombre+' ('+vencTxt(vencProx(p))+')'; }).join('\n• ');
     if(!confirm('⚠ ESTÁS RETIRANDO PRODUCTO VENCIDO\n\n• '+nombres+'\n\nQuedará registrado a nombre de '+persona+'.\n\n¿Confirmas que lo retiras igual?')) return;
   }
   const lineas=entries.map(([bc,ln])=>{ const p=DB.productos[bc]; const u=ln.modo==='sub'?subLabel(p):(p.unidad||'u'); const falta=(ln.modo==='sub')?false:(ln.cantidad>p.stock);
-    const l=getLote(p,ln.loteId); const vc=l?vencClase(l.venc):'';
-    const sub=(!p.sinLote&&l)?('<small style="color:'+(vc==='vencido'?'var(--red-deep)':'var(--muted)')+';font-size:.78rem;">'+(l.codigo?'lote '+esc(l.codigo):'sin lote')+' · '+esc(vencTxt(l.venc))+(vc==='vencido'?' ⚠':'')+'</small>'):'';
+    const vc=(!p.sinLote)?vencClase(vencProx(p)):'';
+    const sub=(!p.sinLote&&vencProx(p))?('<small style="color:'+(vc==='vencido'?'var(--red-deep)':'var(--muted)')+';font-size:.78rem;">'+esc(vencTxt(vencProx(p)))+(vc==='vencido'?' ⚠':'')+'</small>'):'';
     return '<div style="padding:6px 0;border-bottom:1px solid var(--line);"><div style="display:flex;justify-content:space-between;gap:10px;"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+esc(p.nombre)+(falta?' <span class="danger-txt">(sobre stock)</span>':'')+'</span><b class="num" style="flex:none;">−'+ln.cantidad+' '+u+'</b></div>'+sub+'</div>'; }).join('');
   $('confSalBody').innerHTML='<div class="note" style="margin-bottom:12px;">'+esc(salCentro)+' · Retira: '+esc(persona)+'</div>'+lineas;
   openModal('modalConfirmSal');
@@ -1366,27 +1328,21 @@ function doSaveSalida(){
   let avisos=[];
   entries.forEach(([bc,ln])=>{
     const p=DB.productos[bc]; if(!p)return; const cont=+p.contenido||0; let unidadMov=p.unidad;
-    if(!Array.isArray(p.lotes))p.lotes=[];
-    // El lote elegido; si no hay ninguno (stock en cero), se crea uno de emergencia para no perder el registro
-    let lote=getLote(p,ln.loteId) || loteFEFO(p);
-    if(!lote){ lote={ id:'L'+Date.now()+Math.floor(Math.random()*999), codigo:'', venc:'', proveedor:'', precio:0, cantidad:0, abierto:0, fecha:new Date().toISOString() }; p.lotes.push(lote); }
-    const vencido=(vencClase(lote.venc)==='vencido');
+    const ex=existencia(p);
+    const vencido=(!p.sinLote && vencClase(ex.venc)==='vencido');
     if(ln.modo==='sub' && cont>0){
-      lote.abierto=+lote.abierto||0; let need=+ln.cantidad||0;
-      // Abre envases DEL MISMO LOTE (frasco/caja) hasta cubrir las subunidades pedidas
-      while(need>lote.abierto+0.0001 && (+lote.cantidad||0)>0){ lote.cantidad-=1; lote.abierto+=cont; }
-      lote.abierto-=need; if(Math.abs(lote.abierto)<0.0001)lote.abierto=0;
+      ex.abierto=+ex.abierto||0; let need=+ln.cantidad||0;
+      while(need>ex.abierto+0.0001 && (+ex.cantidad||0)>0){ ex.cantidad-=1; ex.abierto+=cont; }
+      ex.abierto-=need; if(Math.abs(ex.abierto)<0.0001)ex.abierto=0;
       unidadMov=subLabel(p);
     } else {
-      lote.cantidad=(+lote.cantidad||0)-ln.cantidad;
+      ex.cantidad=(+ex.cantidad||0)-ln.cantidad;
     }
-    // Un lote agotado (0 frascos y 0 mL) desaparece de la lista; su historial queda en los movimientos
-    p.lotes=p.lotes.filter(l=>(+l.cantidad||0)!==0 || (+l.abierto||0)!==0 || l.id===lote.id);
-    if((+lote.cantidad||0)===0 && (+lote.abierto||0)===0) p.lotes=p.lotes.filter(l=>l.id!==lote.id);
+    if((+ex.cantidad||0)<0) ex.cantidad=0;
     recalc(p);
-    DB.movimientos.push({ id:Date.now()+Math.floor(Math.random()*1000), tipo:'salida', barcode:p.barcode, nombre:p.nombre, unidad:unidadMov, cantidad:ln.cantidad, fecha:new Date().toISOString(), centro:salCentro, persona:persona, loteId:lote.id, lote:lote.codigo||'', venc:lote.venc||'', precio:+lote.precio||0, vencido:vencido });
+    DB.movimientos.push({ id:Date.now()+Math.floor(Math.random()*1000), tipo:'salida', barcode:p.barcode, nombre:p.nombre, unidad:unidadMov, cantidad:ln.cantidad, fecha:new Date().toISOString(), centro:salCentro, persona:persona, venc:ex.venc||'', precio:+precioDe(p)||0, vencido:vencido });
     if(vencido)avisos.push(p.nombre+' VENCIDO retirado por '+persona);
-    const s=statusOf(p); if(s==='zero')avisos.push(p.nombre+' AGOTADO'); else if(s==='crit')avisos.push(p.nombre+' crítico');
+    const st=statusOf(p); if(st==='zero')avisos.push(p.nombre+' AGOTADO'); else if(st==='crit')avisos.push(p.nombre+' crítico');
   });
   if(persona && !DB.personas.includes(persona))DB.personas.push(persona);
   save();
@@ -1409,9 +1365,11 @@ function panelHoy(){ $('panMes').value=mesActual(); renderResumen(); }
    Si el retiro fue en mL, se cobra la fracción del frasco que se usó. */
 function costoMov(m){
   if(m.tipo!=='salida') return 0;
-  const precio=+m.precio||0; if(!precio) return 0;
+  const p=DB.productos[m.barcode];
+  const precio=(+m.precio||0) || precioDe(p);   // usa precio de referencia si el movimiento no trae precio
+  if(!precio) return 0;
   const cant=+m.cantidad||0;
-  const p=DB.productos[m.barcode]; const cont=+((p&&p.contenido)||0);
+  const cont=+((p&&p.contenido)||0);
   // Movimiento sub-unitario: la cantidad viene en subunidades (mL o unidades sueltas).
   // El precio del lote es por envase entero (frasco/caja), así que se cobra la fracción usada.
   const esSub = (m.unidad==='mL') || (cont>0 && p && m.unidad && m.unidad!==p.unidad);
@@ -1476,19 +1434,19 @@ function renderResumen(){
   let valorBodega=0, nVencidos=0, valorVencido=0, nPorVencer=0, valorPorVencer=0;
   const alertaLotes=[];
   Object.values(DB.productos).forEach(p=>{
-    (p.lotes||[]).forEach(l=>{
-      const v=(+l.precio||0)*(+l.cantidad||0);
-      valorBodega+=v;
-      const c=vencClase(l.venc);
-      if(c==='vencido'){ nVencidos++; valorVencido+=v; alertaLotes.push({p:p,l:l,c:c,v:v}); }
-      else if(c==='pronto'){ nPorVencer++; valorPorVencer+=v; alertaLotes.push({p:p,l:l,c:c,v:v}); }
-    });
+    const l=(p.lotes||[])[0]; if(!l)return;
+    const v=(+precioDe(p)||0)*(+l.cantidad||0);
+    valorBodega+=v;
+    if(p.sinLote)return;
+    const c=vencClase(l.venc);
+    if(c==='vencido'){ nVencidos++; valorVencido+=v; alertaLotes.push({p:p,l:l,c:c,v:v}); }
+    else if(c==='pronto'){ nPorVencer++; valorPorVencer+=v; alertaLotes.push({p:p,l:l,c:c,v:v}); }
   });
 
   // ── Encabezado que sale al imprimir ──
   let h='<div class="pan-print"><div class="pp-head">'+
         '<div class="pp-brand"><div class="pp-logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11h14c0 4-2.5 7-7 7s-7-3-7-7z"/><path d="M4 11h16"/><path d="M13.5 10.5 19 4.5"/><circle cx="19.5" cy="4" r="1.4"/></svg></div>'+
-        '<div><div class="pp-name">Control de Farmacia</div><div class="pp-campo">Campo: '+esc(CLOUD.grupo||'—')+'</div></div></div>'+
+        '<div><div class="pp-name">'+esc(appNameGet())+'</div><div class="pp-campo">Campo: '+esc(CLOUD.grupo||'—')+'</div></div></div>'+
         '<div class="pp-meta"><div class="pp-report">Panel de Gestión</div><div>Período: <b>'+esc(nombreMes(mes))+'</b></div><div>Emitido: '+new Date().toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'})+'</div><div class="pp-conf">CONFIDENCIAL · USO INTERNO</div></div>'+
         '</div></div>';
 
@@ -1501,7 +1459,7 @@ function renderResumen(){
   } else if(gasto>0){ dif='sin mes anterior para comparar'; }
 
   h+='<div class="kpis">';
-  h+='<div class="kpi"><div class="k-l">Gasto del mes</div><div class="k-v">'+(gasto>0?fmtCLP(Math.round(gasto)):'—')+'</div><div class="k-d '+clase+'">'+esc(dif||(gasto>0?'':'carga precios en los lotes'))+'</div></div>';
+  h+='<div class="kpi"><div class="k-l">Gasto del mes</div><div class="k-v">'+(gasto>0?fmtCLP(Math.round(gasto)):'—')+'</div><div class="k-d '+clase+'">'+esc(dif||(gasto>0?'':'carga precios de referencia'))+'</div></div>';
   h+='<div class="kpi"><div class="k-l">Medicamentos usados</div><div class="k-v">'+distintos+'</div><div class="k-d igual">'+movs.length+(movs.length===1?' retiro':' retiros')+'</div></div>';
   h+='<div class="kpi"><div class="k-l">Valor en bodega</div><div class="k-v">'+(valorBodega>0?fmtCLP(Math.round(valorBodega)):'—')+'</div><div class="k-d igual">hoy</div></div>';
   const clsV=nVencidos?'peligro':(nPorVencer?'alerta':'');
@@ -1509,9 +1467,23 @@ function renderResumen(){
      (nVencidos?nVencidos+' vencido'+(nVencidos>1?'s':''):'')+(nVencidos&&nPorVencer?' · ':'')+(nPorVencer?nPorVencer+' por vencer':'')+(!nVencidos&&!nPorVencer?'todo al día':'')+'</div></div>';
   h+='</div>';
 
-  if(!movs.length && !alertaLotes.length && !valorBodega){
+  // ── Ingresos vs Salidas del mes ──
+  const ings=DB.movimientos.filter(m=>m.tipo==='ingreso' && fechaLocalISO(m.fecha).slice(0,7)===mes);
+  const valIng=ings.reduce((a,m)=>{ const pp=DB.productos[m.barcode]; const pu=(+m.precio||0)||(pp?precioDe(pp):0); return a+pu*(+m.cantidad||0); },0);
+  const uIng=ings.reduce((a,m)=>a+(+m.cantidad||0),0);
+  const uSal=movs.reduce((a,m)=>a+(+m.cantidad||0),0);
+
+  if(!movs.length && !ings.length && !alertaLotes.length && !valorBodega){
     body.innerHTML=h+'<div class="pan-vacio">No hay movimientos en '+esc(nombreMes(mes))+'.</div>'+botonesPanel();
     return;
+  }
+
+  if(ings.length||movs.length){
+    const maxV=Math.max(valIng,gasto,1);
+    h+='<div class="pan-sec">Ingresos vs Salidas</div>';
+    h+='<div class="rank"><div class="r-l"><b>Ingresos ('+ings.length+')</b><div class="track"><div class="fill" style="width:'+(valIng/maxV*100)+'%"></div></div></div><div class="r-v"><b>'+(valIng>0?fmtCLP(Math.round(valIng)):String(uIng))+'</b><small>'+uIng+' u</small></div></div>';
+    h+='<div class="rank"><div class="r-l"><b>Salidas ('+movs.length+')</b><div class="track"><div class="fill rojo" style="width:'+(gasto/maxV*100)+'%"></div></div></div><div class="r-v"><b>'+(gasto>0?fmtCLP(Math.round(gasto)):String(uSal))+'</b><small>'+uSal+' u</small></div></div>';
+    if(valIng>0||gasto>0){ const neto=Math.round(valIng-gasto); h+='<div class="ficha-kv" style="margin-top:2px;"><span>Balance (ingresos − salidas)</span><b style="color:'+(neto>=0?'var(--green-900)':'var(--red-deep)')+'">'+(neto>=0?'+$':'−$')+Math.abs(neto).toLocaleString('es-CL')+'</b></div>'; }
   }
 
   // ── Consumo por centro de costo (la pregunta de reunión) ──
@@ -1550,7 +1522,7 @@ function renderResumen(){
     h+='<div class="pan-sec">Vencimientos · '+fmtCLP(Math.round(valorVencido+valorPorVencer))+' en juego</div>';
     h+=alertaLotes.slice(0,12).map(x=>
       '<div class="lote-row'+(x.c==='vencido'?' venc-vencido':'')+'"><div class="li"><b>'+esc(x.p.nombre)+'</b>'+
-      '<small>'+(x.l.codigo?'lote '+esc(x.l.codigo)+' · ':'')+esc(vencTxt(x.l.venc))+'</small></div>'+
+      '<small>'+esc(vencTxt(x.l.venc))+'</small></div>'+
       '<div class="lq"><div class="n">'+(+x.l.cantidad||0)+'</div><div class="u">'+(x.v>0?fmtCLP(Math.round(x.v)):esc(x.p.unidad||'u'))+'</div></div></div>').join('');
   }
 
@@ -1566,7 +1538,7 @@ function renderResumen(){
 }
 
 function botonesPanel(){
-  return '<div class="pan-foot">Informe generado por Control de Farmacia · Campo '+esc(CLOUD.grupo||'—')+' · '+new Date().toLocaleDateString('es-CL')+' · Documento de uso interno</div>'+
+  return '<div class="pan-foot">Informe generado por '+esc(appNameGet())+' · Campo '+esc(CLOUD.grupo||'—')+' · '+new Date().toLocaleDateString('es-CL')+' · Documento de uso interno</div>'+
     '<button class="btn btn-ghost" style="margin-top:20px;" onclick="window.print()">'+
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>'+
     ' Exportar panel (PDF)</button>'+
@@ -1608,6 +1580,7 @@ function delProductFromEdit(){ const p=DB.productos[editingBc]; if(!p)return; if
 let fichaBc=null, loteEditBc=null, loteEditId=null;
 function openFicha(bc){
   const p=DB.productos[bc]; if(!p)return;
+  recalc(p);
   fichaBc=bc; const admin=isAdmin(); const s=statusOf(p); const packaged=+p.contenido>0;
   const estadoTxt=s==='zero'?'Agotado':s==='crit'?'Crítico':s==='bajo'?'Stock bajo':'OK';
   let h='';
@@ -1617,74 +1590,58 @@ function openFicha(bc){
   h+='<div class="ficha-kv"><span>Categoría</span><b>'+esc(p.categoria||'—')+'</b></div>';
   if(packaged) h+='<div class="ficha-kv"><span>Contenido por '+esc(p.unidad||'envase')+'</span><b>'+fmtSub(p.contenido,p)+'</b></div>';
   if(packaged && +p.abierto>0) h+='<div class="ficha-kv"><span>Abierto en uso</span><b>'+fmtSub(p.abierto,p)+'</b></div>';
-  if(!p.sinLote) h+='<div class="ficha-kv"><span>Vence primero</span><b>'+esc(vencProx(p)?vencTxt(vencProx(p)):'—')+'</b></div>';
+  if(!p.sinLote) h+='<div class="ficha-kv"><span>Vencimiento</span><b>'+esc(vencProx(p)?vencTxt(vencProx(p)):'—')+'</b></div>';
+  h+='<div class="ficha-kv"><span>Precio ref.</span><b>'+(precioDe(p)>0?fmtCLP(precioDe(p))+' c/u':'—')+'</b></div>';
+  h+='<div class="ficha-kv"><span>Valor en bodega</span><b>'+(precioDe(p)>0?fmtCLP(Math.round(precioDe(p)*p.stock)):'—')+'</b></div>';
   h+='<div class="ficha-kv"><span>Alertas</span><b>bajo '+(+p.bajo||0)+' · crítico '+(+p.critico||0)+'</b></div>';
+  const us=ultimaSalida(bc);
+  h+='<div class="ficha-kv"><span>Última salida</span><b>'+(us?fmtDate(us.fecha)+(us.persona?' · '+esc(us.persona):''):'—')+'</b></div>';
   if(admin){
     h+='<div class="btn-row" style="margin-top:14px;">'+
        '<button class="btn btn-ghost btn-sm" style="flex:1;" onclick="closeModal(\'modalFicha\');editProduct(\''+bc+'\')">Editar producto</button>'+
-       '<button class="btn btn-pri btn-sm" style="flex:1;" onclick="openLote(\''+bc+'\',null)">+ Agregar lote</button></div>';
+       '<button class="btn btn-pri btn-sm" style="flex:1;" onclick="openLote(\''+bc+'\',\'x\')">Ajustar existencias</button></div>';
   }
-  h+='<div class="ficha-s">Lotes en bodega'+(admin?' · toca para ajustar':'')+'</div>';
-  const lotes=(p.lotes||[]).slice().sort((a,b)=>{ if(!a.venc&&!b.venc)return 0; if(!a.venc)return 1; if(!b.venc)return -1; return a.venc.localeCompare(b.venc); });
-  if(!lotes.length){ h+='<div class="cart-empty">Sin lotes cargados.'+(admin?' Usa "+ Agregar lote" para cargar stock inicial, o registra un Ingreso.':' Registra un Ingreso para cargar stock.')+'</div>'; }
-  else { h+=lotes.map(l=>{ const vc=vencClase(l.venc);
-    const click=admin?(' onclick="openLote(\''+bc+'\',\''+l.id+'\')" style="cursor:pointer;"'):'';
-    const sub=(p.sinLote?'':esc(vencTxt(l.venc))+' · ')+(l.proveedor?esc(l.proveedor)+' · ':'')+(+l.precio>0?fmtCLP(+l.precio)+' c/u':'sin precio');
-    return '<div class="lote-row'+(vc==='vencido'?' venc-vencido':'')+'"'+click+'><div class="li"><b>'+(l.codigo?'Lote '+esc(l.codigo):(p.sinLote?'Stock':'Sin lote'))+'</b><small>'+sub+'</small></div>'+
-      '<div class="lq"><div class="n">'+(+l.cantidad||0)+'</div><div class="u">'+esc(p.unidad||'u')+(+l.abierto>0?' +'+(+l.abierto)+subLabel(p):'')+'</div></div></div>';
-  }).join(''); }
   const movs=DB.movimientos.filter(m=>m.barcode===bc).slice(-12).reverse();
   h+='<div class="ficha-s">Últimos movimientos</div>';
   if(!movs.length){ h+='<div class="cart-empty">Aún no hay movimientos de este producto.</div>'; }
   else { h+=movs.map(m=>{ const inn=m.tipo==='ingreso';
     const ico=inn?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-    const tit=inn?('Ingreso'+(m.docTipo?' · '+esc(m.docTipo):'')):('Salida'+(m.centro?' · '+esc(m.centro):''));
+    const tit=inn?('Ingreso'+(m.docNum?' · folio '+esc(m.docNum):'')):('Salida'+(m.centro?' · '+esc(m.centro):''));
     return '<div class="mov"><div class="dot '+(inn?'in':'out')+'">'+ico+'</div>'+
-      '<div class="m-info"><b>'+tit+'</b><small>'+fmtDate(m.fecha)+(m.persona?' · '+esc(m.persona):'')+(m.lote?' · lote '+esc(m.lote):'')+'</small></div>'+
+      '<div class="m-info"><b>'+tit+'</b><small>'+fmtDate(m.fecha)+(m.persona?' · '+esc(m.persona):'')+(m.comentario?' · '+esc(m.comentario):'')+'</small></div>'+
       '<div class="m-qty '+(inn?'in':'out')+'">'+(inn?'+':'−')+(+m.cantidad||0)+' '+esc(m.unidad||'u')+'</div></div>';
   }).join(''); }
   $('fichaBody').innerHTML=h; openModal('modalFicha');
 }
 function openLote(bc,id){
-  if(!isAdmin()){ toast('Solo administradores pueden ajustar lotes','warn'); return; }
+  if(!isAdmin()){ toast('Solo administradores pueden ajustar existencias','warn'); return; }
   const p=DB.productos[bc]; if(!p)return;
-  loteEditBc=bc; loteEditId=id; const l=id?getLote(p,id):null; const packaged=+p.contenido>0;
-  $('loteTitle').textContent=l?'Editar lote':'Nuevo lote';
-  $('loteCodigo').value=l?(l.codigo||''):'';
-  $('loteVenc').value=l?(l.venc||''):'';
-  $('loteCant').value=l?(+l.cantidad||0):'';
-  $('loteAbierto').value=l?(+l.abierto||0):'';
-  $('loteProv').value=l?(l.proveedor||''):'';
-  $('lotePrecio').value=l?(+l.precio||''):'';
+  loteEditBc=bc; loteEditId='x'; const ex=existencia(p); const packaged=+p.contenido>0;
+  $('loteTitle').textContent='Ajustar existencias';
+  $('loteVenc').value=ex.venc||'';
+  $('loteCant').value=(+ex.cantidad||0);
+  $('loteAbierto').value=(+ex.abierto||0);
+  $('lotePrecio').value=(+ex.precio||p.precioRef||'')||'';
   const wrap=$('loteAbiertoWrap'); wrap.style.display=packaged?'block':'none';
   const wl=wrap.querySelector('label'); if(wl)wl.textContent=(subLabel(p)==='un'?'Unidades sueltas abiertas':'mL en '+(p.unidad||'frasco')+' abierto');
-  const codF=$('loteCodigo').closest('.field'); if(codF)codF.style.display=p.sinLote?'none':'block';
+  const codF=$('loteCodigo').closest('.field'); if(codF)codF.style.display='none';
+  const provF=$('loteProv').closest('.field'); if(provF)provF.style.display='none';
   const vencF=$('loteVenc').closest('.field'); if(vencF)vencF.style.display=p.sinLote?'none':'block';
   const cantL=$('loteCant').closest('.field').querySelector('label'); if(cantL)cantL.textContent='Cantidad ('+(p.unidad||'unidades')+')';
-  const precL=$('lotePrecio').closest('.field').querySelector('label'); if(precL)precL.textContent='Precio por '+(p.unidad||'unidad')+' $';
-  const delBtn=document.querySelector('#modalLote .btn-ghost'); if(delBtn)delBtn.style.display=id?'flex':'none';
+  const precL=$('lotePrecio').closest('.field').querySelector('label'); if(precL)precL.textContent='Precio ref. por '+(p.unidad||'unidad')+' $';
+  const delBtn=document.querySelector('#modalLote .btn-ghost'); if(delBtn)delBtn.style.display='none';
   openModal('modalLote');
 }
 function saveLoteEdit(){
   const p=DB.productos[loteEditBc]; if(!p)return;
   const cant=Math.max(0,Math.round(+$('loteCant').value||0));
   const abierto=Math.max(0,parseFloat(String($('loteAbierto').value).replace(',','.'))||0);
-  const codigo=p.sinLote?'':($('loteCodigo').value||'').trim();
   const venc=p.sinLote?'':($('loteVenc').value||'');
-  const prov=($('loteProv').value||'').trim(); const precio=+$('lotePrecio').value||0;
-  if(cant<=0 && abierto<=0){ toast('Indica una cantidad mayor a 0','warn'); return; }
-  if(!p.sinLote && !venc){ if(!confirm('Este lote no tiene fecha de vencimiento. ¿Guardar igual?'))return; }
-  if(!Array.isArray(p.lotes))p.lotes=[];
-  const ab=(+p.contenido>0?abierto:0);
-  let l=loteEditId?getLote(p,loteEditId):null;
-  if(l){ l.codigo=codigo; l.venc=venc; l.cantidad=cant; l.abierto=ab; l.proveedor=prov; l.precio=precio; l.fecha=new Date().toISOString(); }
-  else {
-    l={ id:'L'+Date.now()+Math.floor(Math.random()*999), codigo:codigo, venc:venc, proveedor:prov, precio:precio, cantidad:cant, abierto:ab, fecha:new Date().toISOString() };
-    p.lotes.push(l);
-    // Deja rastro como ingreso de ajuste (no cuenta como gasto; sirve de historial)
-    DB.movimientos.push({ id:Date.now()+Math.floor(Math.random()*1000), tipo:'ingreso', barcode:p.barcode, nombre:p.nombre, unidad:p.unidad, cantidad:cant, fecha:new Date().toISOString(), loteId:l.id, lote:codigo, venc:venc, precio:precio, docTipo:'Ajuste manual', docNum:'', proveedor:prov });
-  }
-  recalc(p); save(); closeModal('modalLote'); openFicha(loteEditBc); renderStock(); toast('Lote guardado');
+  const precio=+$('lotePrecio').value||0;
+  const ex=existencia(p);
+  ex.cantidad=cant; ex.abierto=(+p.contenido>0?abierto:0); ex.venc=venc; ex.precio=precio;
+  if(precio>0)p.precioRef=precio;
+  recalc(p); save(); closeModal('modalLote'); openFicha(loteEditBc); renderStock(); toast('Existencias actualizadas');
 }
 function delLote(){
   const p=DB.productos[loteEditBc]; if(!p||!loteEditId)return; const l=getLote(p,loteEditId); if(!l)return;
@@ -1699,9 +1656,9 @@ function exportCSV(){
   let movs=DB.movimientos.filter(m=>fechaLocalISO(m.fecha).slice(0,7)===mes);
   movs.sort((a,b)=>b.id-a.id);
   if(!movs.length){ toast('No hay movimientos en '+nombreMes(mes),'warn'); return; }
-  const h=['Fecha','Tipo','Medicamento','Codigo','Cantidad','Unidad','Lote','Vencimiento','Vencido','Precio unitario','Total linea','Centro de costo','Persona','Tipo documento','N documento','Proveedor'];
+  const h=['Fecha','Tipo','Producto','Codigo','Cantidad','Unidad','Vencimiento','Vencido','Precio ref','Total linea','Centro de costo','Persona','Folio','RUT proveedor','Comentario'];
   const rows=movs.map(m=>{ const pu=+m.precio||0; const tot=(m.tipo==='salida')?(costoMov(m)>0?Math.round(costoMov(m)):''):'';
-    return [fmtDate(m.fecha),m.tipo,m.nombre,m.barcode,m.cantidad,m.unidad||'',m.lote||'',m.venc?fmtVenc(m.venc):'',m.vencido?'SI':'',pu||'',tot,m.centro||'',m.persona||'',m.docTipo||'',m.docNum||'',m.proveedor||''].map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';'); });
+    return [fmtDate(m.fecha),m.tipo,m.nombre,m.barcode,m.cantidad,m.unidad||'',m.venc?fmtVenc(m.venc):'',m.vencido?'SI':'',pu||'',tot,m.centro||'',m.persona||'',m.docNum||'',m.proveedor||'',m.comentario||''].map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';'); });
   const csv='\uFEFF'+h.join(';')+'\n'+rows.join('\n');
   download(csv,'farmacia_'+(CLOUD.grupo||'campo').replace(/[^\w-]/g,'')+'_'+mes+'.csv','text/csv');
   toast('CSV exportado · '+movs.length+' movimientos');
@@ -1715,8 +1672,11 @@ function openModal(id){ $(id).classList.add('on'); }
 function closeModal(id){ $(id).classList.remove('on'); }
 
 /* ============ INICIO ============ */
+function appNameGet(){ return (DB.cfg&&DB.cfg.appName)?DB.cfg.appName:'Control de Farmacia'; }
+function applyAppName(){ const n=appNameGet(); const a=$('brandName'); if(a)a.textContent=n; const b=$('lockName'); if(b)b.textContent=n; try{document.title=n;}catch(e){} }
+function saveAppName(){ const v=($('cfgAppName').value||'').trim(); if(!v){ toast('Escribe un nombre','warn'); return; } if(!DB.cfg)DB.cfg={}; DB.cfg.appName=v; save(); applyAppName(); toast('Nombre actualizado'); }
 function updateBrandSub(){ $('brandSub').textContent=CLOUD.grupo?CLOUD.grupo:'Stock Veterinario'; }
-load(); loadCloud(); updateBrandSub(); renderStock(); renderCentrosChips(); renderIngreso(); requireLock();
+load(); loadCloud(); applyAppName(); updateBrandSub(); renderStock(); renderCentrosChips(); renderIngreso(); requireLock();
 if(cloudReady()){ cloudPull(true); startCloudPoll(); }
 window.addEventListener('focus',function(){ if(cloudReady())cloudPull(true); });
 document.addEventListener('visibilitychange',function(){ if(!document.hidden && cloudReady())cloudPull(true); });
